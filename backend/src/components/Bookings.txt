@@ -1,0 +1,52 @@
+import { useCallback, useEffect, useState } from 'react';
+import { api } from '../api';
+import { fmtDateTime, hasStarted, money } from '../utils';
+
+/** "My Bookings" page with cancel for confirmed bookings of events that haven't started. */
+export default function Bookings({ notify }) {
+  const [bookings, setBookings] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  const load = useCallback(async () => {
+    try { setBookings(await api.myBookings()); } catch (err) { notify(err.message, true); }
+    finally { setLoading(false); }
+  }, [notify]);
+  useEffect(() => { load(); }, [load]);
+
+  const cancel = async (b) => {
+    if (!window.confirm('Cancel this booking? Your tickets will be released.')) return;
+    try { await api.cancelBooking(b.id); notify('Booking cancelled'); load(); } catch (err) { notify(err.message, true); }
+  };
+
+  if (loading) return <p>Loading your bookings…</p>;
+  return (
+    <section>
+      <h1 className="mb-6 font-display text-4xl font-extrabold">My bookings</h1>
+      {bookings.length === 0 ? (
+        <p className="rounded-3xl bg-white p-8 text-center">You haven't booked anything yet. Head to Events to grab tickets.</p>
+      ) : (
+        <ul className="space-y-4">
+          {bookings.map((b) => {
+            const ev = b.event || {};
+            const start = ev.dateTime ?? b.eventDateTime;
+            const cancelled = b.status === 'cancelled';
+            const canCancel = !cancelled && start && !hasStarted(start);
+            return (
+              <li key={b.id} className={`flex flex-wrap items-center justify-between gap-4 rounded-3xl bg-white p-5 ${cancelled ? 'opacity-60' : ''}`}>
+                <div>
+                  <h2 className="font-display text-xl font-extrabold">{ev.name ?? b.eventName ?? 'Event'}</h2>
+                  <p className="text-sm text-ink/70">{ev.venue} {start && `· ${fmtDateTime(start)}`}</p>
+                  <p className="mt-1 text-sm">{b.tickets} ticket{b.tickets > 1 ? 's' : ''} · {money(b.totalPrice)} · booked {fmtDateTime(b.bookedAt)}</p>
+                </div>
+                <div className="flex items-center gap-3">
+                  <span className={`rounded-full px-3 py-1 text-xs font-bold capitalize ${cancelled ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-800'}`}>{b.status}</span>
+                  {canCancel && <button className="btn-danger" onClick={() => cancel(b)}>Cancel</button>}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
+  );
+}

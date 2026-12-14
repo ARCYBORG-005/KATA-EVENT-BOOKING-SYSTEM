@@ -1,0 +1,6 @@
+services:
+  db:
+    image: postgres:16
+    environment: { POSTGRES_USER: stubly, POSTGRES_PASSWORD: stubly, POSTGRES_DB: stubly }
+    ports: ["5432:5432"]
+    volumes: ["./db/init.sql:/docker-entrypoint-initdb.d/init.sql"]
