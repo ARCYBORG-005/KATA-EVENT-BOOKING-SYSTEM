@@ -16,7 +16,18 @@ app.use(helmet());
 if (process.env.NODE_ENV !== 'test') app.use(morgan('combined'));
 
 const corsOrigin = process.env.CORS_ORIGIN?.split(',').map((s) => s.trim()) ?? 'http://localhost:5173';
-app.use(cors({ origin: corsOrigin, credentials: true }));
+const allowedOrigins = [
+  'http://localhost:5173',
+  'https://kata-event-booking-system-caxy.vercel.app',
+  ...(process.env.CORS_ORIGIN ? process.env.CORS_ORIGIN.split(',').map((s) => s.trim()) : []),
+];
+
+app.use(
+  cors({
+    origin: allowedOrigins,
+    credentials: true,
+  })
+);
 
 app.use(express.json());
 
