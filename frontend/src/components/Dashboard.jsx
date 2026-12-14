@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { api } from '../api';
 import { fmtDateTime, money } from '../utils';
-import { AreaChart, CATEGORY_COLORS_HEX, compact, Donut, HBars, KpiCard, Panel } from './charts';
+import { AreaChart, CATEGORY_COLORS_HEX, compact, Donut, HBars, KpiCard, Panel } from './Charts';
 
 const METRICS = {
   revenue: { label: 'Revenue', key: 'revenue', format: (v) => money(v), axis: (v) => `₹${compact(v)}` },
